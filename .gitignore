@@ -1,0 +1,33 @@
+# 依赖
+node_modules/
+.pnp/
+.pnp.js
+
+# 环境变量
+.env
+.env.local
+.env.*.local
+
+# 构建输出
+dist/
+build/
+
+# 编辑器
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# 系统文件
+.DS_Store
+Thumbs.db
+
+# 日志
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# 文档（可选，如果想保留可以删除这行）
+# *.md

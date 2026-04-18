@@ -1,0 +1,86 @@
+DeliveryRecords.vue 需要手动修改以下几处：
+
+## 第 1 处：导入语句（约第 220 行）
+找到：
+```javascript
+<script setup>
+import { ref, reactive, computed } from 'vue'
+```
+
+改为：
+```javascript
+<script setup>
+import { ref, reactive, computed, onMounted } from 'vue'
+import { saveToStorage, loadFromStorage, STORAGE_KEYS } from '../utils/storage'
+```
+
+## 第 2 处：数据初始化（约第 240 行）
+找到：
+```javascript
+const deliveryRecords = ref([
+  {
+    id: 1,
+    customerId: 1,
+    customerName: '浙江科技有限公司',
+    ...
+  }
+])
+```
+
+改为：
+```javascript
+const deliveryRecords = ref([])
+
+const loadDeliveries = () => {
+  const savedData = loadFromStorage(STORAGE_KEYS.DELIVERIES)
+  if (savedData && savedData.length > 0) {
+    deliveryRecords.value = savedData
+  } else {
+    deliveryRecords.value = [默认数据]
+    saveToStorage(STORAGE_KEYS.DELIVERIES, deliveryRecords.value)
+  }
+}
+
+const saveDeliveries = () => {
+  saveToStorage(STORAGE_KEYS.DELIVERIES, deliveryRecords.value)
+}
+```
+
+## 第 3 处：handleAddDelivery 函数
+找到 `id: deliveryRecords.value.length + 1` 改为：
+```javascript
+const maxId = deliveryRecords.value.reduce((max, r) => Math.max(max, r.id), 0)
+id: maxId + 1
+```
+
+并在 push 后添加：
+```javascript
+saveDeliveries()
+```
+
+## 第 4 处：handleSaveEdit 函数
+在设置 editDialogVisible = false 前添加：
+```javascript
+saveDeliveries()
+```
+
+## 第 5 处：handleDelete 函数
+在 filter 后添加：
+```javascript
+saveDeliveries()
+```
+
+## 第 6 处：组件挂载
+在 `</script>` 前添加：
+```javascript
+onMounted(() => {
+  loadDeliveries()
+})
+
+window.addEventListener('beforeunload', () => {
+  saveDeliveries()
+})
+```
+
+---
+或者直接使用 CustomerManagement 和 PaymentRecords 作为参考，它们已经正确集成了存储功能！

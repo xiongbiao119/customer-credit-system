@@ -1,0 +1,638 @@
+<template>
+  <div class="dashboard">
+    <!-- 统计卡片 -->
+    <el-row :gutter="20" class="mb-4">
+      <el-col :span="6">
+        <el-card class="stat-card">
+          <div class="stat-content">
+            <div class="stat-icon blue">
+              <el-icon :size="32"><User /></el-icon>
+            </div>
+            <div class="stat-info">
+              <div class="stat-value">{{ customerCount }}</div>
+              <div class="stat-label">客户总数</div>
+              <div class="stat-trend up">
+                <el-icon><Top /></el-icon>
+                <span>较上月 +12%</span>
+              </div>
+            </div>
+          </div>
+        </el-card>
+      </el-col>
+
+      <el-col :span="6">
+        <el-card class="stat-card">
+          <div class="stat-content">
+            <div class="stat-icon green">
+              <el-icon :size="32"><Money /></el-icon>
+            </div>
+            <div class="stat-info">
+              <div class="stat-value">¥{{ totalPayment }}</div>
+              <div class="stat-label">总回款金额</div>
+              <div class="stat-trend up">
+                <el-icon><Top /></el-icon>
+                <span>较上月 +8.5%</span>
+              </div>
+            </div>
+          </div>
+        </el-card>
+      </el-col>
+
+      <el-col :span="6">
+        <el-card class="stat-card">
+          <div class="stat-content">
+            <div class="stat-icon orange">
+              <el-icon :size="32"><Box /></el-icon>
+            </div>
+            <div class="stat-info">
+              <div class="stat-value">{{ deliveryCount }}</div>
+              <div class="stat-label">发货记录</div>
+              <div class="stat-trend up">
+                <el-icon><Top /></el-icon>
+                <span>较上月 +15%</span>
+              </div>
+            </div>
+          </div>
+        </el-card>
+      </el-col>
+
+      <el-col :span="6">
+        <el-card class="stat-card">
+          <div class="stat-content">
+            <div class="stat-icon purple">
+              <el-icon :size="32"><Star /></el-icon>
+            </div>
+            <div class="stat-info">
+              <div class="stat-value">{{ excellentCreditCount }}</div>
+              <div class="stat-label">信用优秀客户</div>
+              <div class="stat-trend up">
+                <el-icon><Top /></el-icon>
+                <span>较上月 +5%</span>
+              </div>
+            </div>
+          </div>
+        </el-card>
+      </el-col>
+    </el-row>
+
+    <!-- 图表区域 -->
+    <el-row :gutter="20" class="mb-4">
+      <!-- 回款趋势图 -->
+      <el-col :span="16">
+        <el-card class="chart-card">
+          <template #header>
+            <div class="card-header">
+              <span class="card-title">📈 回款趋势（近 6 个月）</span>
+              <el-radio-group v-model="paymentChartType" size="small">
+                <el-radio-button label="line">折线图</el-radio-button>
+                <el-radio-button label="bar">柱状图</el-radio-button>
+              </el-radio-group>
+            </div>
+          </template>
+          <div ref="paymentChartRef" class="chart"></div>
+        </el-card>
+      </el-col>
+
+      <!-- 客户行业分布 -->
+      <el-col :span="8">
+        <el-card class="chart-card">
+          <template #header>
+            <span class="card-title">🏭 客户行业分布</span>
+          </template>
+          <div ref="industryChartRef" class="chart"></div>
+        </el-card>
+      </el-col>
+    </el-row>
+
+    <el-row :gutter="20" class="mb-4">
+      <!-- 发货统计 -->
+      <el-col :span="12">
+        <el-card class="chart-card">
+          <template #header>
+            <span class="card-title">📦 月度发货统计</span>
+          </template>
+          <div ref="deliveryChartRef" class="chart"></div>
+        </el-card>
+      </el-col>
+
+      <!-- 信用等级分布 -->
+      <el-col :span="12">
+        <el-card class="chart-card">
+          <template #header>
+            <span class="card-title">⭐ 客户信用等级分布</span>
+          </template>
+          <div ref="creditChartRef" class="chart"></div>
+        </el-card>
+      </el-col>
+    </el-row>
+
+    <el-row :gutter="20">
+      <!-- 客户增长趋势 -->
+      <el-col :span="16">
+        <el-card class="chart-card">
+          <template #header>
+            <span class="card-title">👥 客户增长趋势</span>
+          </template>
+          <div ref="customerGrowthChartRef" class="chart"></div>
+        </el-card>
+      </el-col>
+
+      <!-- 回款完成率 -->
+      <el-col :span="8">
+        <el-card class="chart-card">
+          <template #header>
+            <span class="card-title">💯 回款完成率</span>
+          </template>
+          <div ref="completionChartRef" class="chart"></div>
+        </el-card>
+      </el-col>
+    </el-row>
+
+    <!-- 快捷操作 -->
+    <el-card class="mt-4">
+      <template #header>
+        <span class="card-title">⚡ 快捷操作</span>
+      </template>
+      <div class="quick-actions">
+        <el-button type="primary" size="large" @click="emit('navigate', 'customer')">
+          <el-icon><Plus /></el-icon>
+          新增客户
+        </el-button>
+        <el-button type="success" size="large" @click="emit('navigate', 'payment')">
+          <el-icon><DocumentAdd /></el-icon>
+          登记回款
+        </el-button>
+        <el-button type="warning" size="large" @click="emit('navigate', 'delivery')">
+          <el-icon><Box /></el-icon>
+          发货登记
+        </el-button>
+        <el-button type="danger" size="large" @click="emit('navigate', 'credit')">
+          <el-icon><Star /></el-icon>
+          信用评估
+        </el-button>
+      </div>
+    </el-card>
+
+    <!-- 最近动态 -->
+    <el-card class="mt-4">
+      <template #header>
+        <span class="card-title">📝 最近动态</span>
+      </template>
+      <el-timeline>
+        <el-timeline-item
+          v-for="(activity, index) in activities"
+          :key="index"
+          :timestamp="activity.timestamp"
+          placement="top"
+          :color="activity.color"
+        >
+          <el-card>
+            <p>{{ activity.content }}</p>
+          </el-card>
+        </el-timeline-item>
+      </el-timeline>
+    </el-card>
+  </div>
+</template>
+
+<script setup>
+import { ref, onMounted, watch } from 'vue'
+import { use } from 'echarts/core'
+import { CanvasRenderer } from 'echarts/renderers'
+import { LineChart, BarChart, PieChart } from 'echarts/charts'
+import {
+  TitleComponent,
+  TooltipComponent,
+  LegendComponent,
+  GridComponent,
+  ToolboxComponent
+} from 'echarts/components'
+import VChart from 'vue-echarts'
+
+// 注册 ECharts 组件
+use([
+  CanvasRenderer,
+  LineChart,
+  BarChart,
+  PieChart,
+  TitleComponent,
+  TooltipComponent,
+  LegendComponent,
+  GridComponent,
+  ToolboxComponent
+])
+
+const emit = defineEmits(['navigate'])
+
+// 统计数据
+const customerCount = 156
+const totalPayment = '2,580,000'
+const deliveryCount = 89
+const excellentCreditCount = 42
+
+// 图表类型切换
+const paymentChartType = ref('line')
+
+// 图表引用
+const paymentChartRef = ref(null)
+const industryChartRef = ref(null)
+const deliveryChartRef = ref(null)
+const creditChartRef = ref(null)
+const customerGrowthChartRef = ref(null)
+const completionChartRef = ref(null)
+
+// 活动数据
+const activities = [
+  { content: '新增客户：浙江科技有限公司', timestamp: '2026-04-18 10:30', color: '#409EFF' },
+  { content: '登记回款：¥50,000 - 上海贸易公司', timestamp: '2026-04-18 09:15', color: '#67C23A' },
+  { content: '完成发货：订单 #20260418001', timestamp: '2026-04-17 16:20', color: '#E6A23C' },
+  { content: '信用评估更新：杭州制造企业 - AAA 级', timestamp: '2026-04-17 14:00', color: '#F56C6C' }
+]
+
+// 图表数据
+const paymentData = {
+  months: ['11 月', '12 月', '1 月', '2 月', '3 月', '4 月'],
+  values: [1800000, 2100000, 1950000, 2300000, 2480000, 2580000]
+}
+
+const industryData = [
+  { value: 45, name: '制造业' },
+  { value: 32, name: '贸易业' },
+  { value: 28, name: '科技行业' },
+  { value: 25, name: '服务业' },
+  { value: 26, name: '其他' }
+]
+
+const deliveryData = {
+  months: ['11 月', '12 月', '1 月', '2 月', '3 月', '4 月'],
+  values: [65, 78, 72, 85, 92, 89]
+}
+
+const creditData = [
+  { value: 42, name: 'AAA' },
+  { value: 38, name: 'AA' },
+  { value: 35, name: 'A' },
+  { value: 25, name: 'BBB' },
+  { value: 12, name: 'BB' },
+  { value: 4, name: 'B' }
+]
+
+const customerGrowthData = {
+  months: ['11 月', '12 月', '1 月', '2 月', '3 月', '4 月'],
+  values: [128, 135, 142, 145, 150, 156]
+}
+
+const completionData = [
+  { value: 92, name: '已完成' },
+  { value: 8, name: '未完成' }
+]
+
+// 创建图表配置
+const createPaymentChartOption = () => ({
+  tooltip: {
+    trigger: 'axis',
+    formatter: '{b}<br/>{a}: ¥{c}'
+  },
+  toolbox: {
+    feature: {
+      saveAsImage: { show: true },
+      magicType: { type: ['line', 'bar'] }
+    }
+  },
+  xAxis: {
+    type: 'category',
+    data: paymentData.months,
+    boundaryGap: paymentChartType.value === 'bar'
+  },
+  yAxis: {
+    type: 'value',
+    axisLabel: {
+      formatter: '¥{value}'
+    }
+  },
+  series: [{
+    name: '回款金额',
+    type: paymentChartType.value,
+    data: paymentData.values,
+    smooth: true,
+    itemStyle: {
+      color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [
+        { offset: 0, color: '#667eea' },
+        { offset: 1, color: '#764ba2' }
+      ])
+    },
+    areaStyle: paymentChartType.value === 'line' ? {
+      color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [
+        { offset: 0, color: 'rgba(102, 126, 234, 0.3)' },
+        { offset: 1, color: 'rgba(102, 126, 234, 0.01)' }
+      ])
+    } : undefined
+  }]
+})
+
+const createIndustryChartOption = () => ({
+  tooltip: {
+    trigger: 'item',
+    formatter: '{b}: {c}家 ({d}%)'
+  },
+  legend: {
+    orient: 'vertical',
+    right: 10,
+    top: 'center'
+  },
+  series: [{
+    type: 'pie',
+    radius: ['40%', '70%'],
+    center: ['35%', '50%'],
+    data: industryData,
+    emphasis: {
+      itemStyle: {
+        shadowBlur: 10,
+        shadowOffsetX: 0,
+        shadowColor: 'rgba(0, 0, 0, 0.5)'
+      }
+    },
+    label: {
+      formatter: '{b}\n{d}%'
+    }
+  }]
+})
+
+const createDeliveryChartOption = () => ({
+  tooltip: {
+    trigger: 'axis',
+    formatter: '{b}<br/>{a}: {c}单'
+  },
+  xAxis: {
+    type: 'category',
+    data: deliveryData.months
+  },
+  yAxis: {
+    type: 'value',
+    axisLabel: {
+      formatter: '{value}单'
+    }
+  },
+  series: [{
+    name: '发货单数',
+    type: 'bar',
+    data: deliveryData.values,
+    itemStyle: {
+      color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [
+        { offset: 0, color: '#f093fb' },
+        { offset: 1, color: '#f5576c' }
+      ])
+    },
+    barWidth: '50%'
+  }]
+})
+
+const createCreditChartOption = () => ({
+  tooltip: {
+    trigger: 'item',
+    formatter: '{b}: {c}家'
+  },
+  grid: {
+    left: '3%',
+    right: '4%',
+    bottom: '3%',
+    containLabel: true
+  },
+  xAxis: {
+    type: 'category',
+    data: creditData.map(item => item.name)
+  },
+  yAxis: {
+    type: 'value',
+    axisLabel: {
+      formatter: '{value}家'
+    }
+  },
+  series: [{
+    type: 'bar',
+    data: creditData.map(item => ({
+      value: item.value,
+      itemStyle: {
+        color: item.name === 'AAA' ? '#67C23A' :
+               item.name === 'AA' ? '#67C23A' :
+               item.name === 'A' ? '#409EFF' :
+               item.name === 'BBB' ? '#E6A23C' :
+               item.name === 'BB' ? '#F56C6C' : '#909399'
+      }
+    })),
+    barWidth: '50%'
+  }]
+})
+
+const createCustomerGrowthChartOption = () => ({
+  tooltip: {
+    trigger: 'axis',
+    formatter: '{b}<br/>{a}: {c}家'
+  },
+  xAxis: {
+    type: 'category',
+    data: customerGrowthData.months
+  },
+  yAxis: {
+    type: 'value',
+    axisLabel: {
+      formatter: '{value}家'
+    }
+  },
+  series: [{
+    name: '客户总数',
+    type: 'line',
+    data: customerGrowthData.values,
+    smooth: true,
+    itemStyle: {
+      color: '#4facfe'
+    },
+    lineStyle: {
+      width: 3
+    },
+    areaStyle: {
+      color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [
+        { offset: 0, color: 'rgba(79, 172, 254, 0.3)' },
+        { offset: 1, color: 'rgba(79, 172, 254, 0.01)' }
+      ])
+    }
+  }]
+})
+
+const createCompletionChartOption = () => ({
+  tooltip: {
+    formatter: '{b}: {c}%'
+  },
+  series: [{
+    type: 'gauge',
+    progress: {
+      show: true,
+      width: 18
+    },
+    axisLine: {
+      lineStyle: {
+        width: 18
+      }
+    },
+    axisTick: {
+      show: false
+    },
+    splitLine: {
+      length: 15,
+      lineStyle: {
+        width: 2,
+        color: '#999'
+      }
+    },
+    axisLabel: {
+      distance: 25,
+      color: '#999',
+      fontSize: 10
+    },
+    anchor: {
+      show: true,
+      showAbove: true,
+      size: 25,
+      itemStyle: {
+        borderWidth: 10
+      }
+    },
+    title: {
+      show: false
+    },
+    detail: {
+      valueAnimation: true,
+      fontSize: 30,
+      fontWeight: 'bold',
+      offsetCenter: [0, '70%'],
+      formatter: '{value}%'
+    },
+    data: completionData
+  }]
+})
+
+// 初始化图表
+onMounted(() => {
+  // 等待 DOM 渲染
+  setTimeout(() => {
+    // 这里使用 VChart 自动渲染，不需要手动创建实例
+  }, 100)
+})
+
+// 监听图表类型切换
+watch(paymentChartType, () => {
+  // 图表会自动重新渲染
+})
+<style scoped>
+.dashboard {
+  animation: fadeIn 0.3s ease-in;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.mb-4 {
+  margin-bottom: 20px;
+}
+
+.mt-4 {
+  margin-top: 20px;
+}
+
+.stat-card {
+  border-radius: 8px;
+  transition: all 0.3s;
+}
+
+.stat-card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15);
+}
+
+.stat-content {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+}
+
+.stat-icon {
+  width: 64px;
+  height: 64px;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: white;
+}
+
+.stat-icon.blue { background: linear-gradient(135deg, #667eea, #764ba2); }
+.stat-icon.green { background: linear-gradient(135deg, #56ab2f, #a8e063); }
+.stat-icon.orange { background: linear-gradient(135deg, #f093fb, #f5576c); }
+.stat-icon.purple { background: linear-gradient(135deg, #4facfe, #00f2fe); }
+
+.stat-info {
+  flex: 1;
+}
+
+.stat-value {
+  font-size: 28px;
+  font-weight: bold;
+  color: #303133;
+}
+
+.stat-label {
+  font-size: 14px;
+  color: #909399;
+  margin-top: 5px;
+}
+
+.stat-trend {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  font-size: 12px;
+  margin-top: 8px;
+}
+
+.stat-trend.up {
+  color: #67C23A;
+}
+
+.stat-trend.down {
+  color: #F56C6C;
+}
+
+.card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.card-title {
+  font-size: 16px;
+  font-weight: 600;
+  color: #303133;
+}
+
+.chart-card {
+  border-radius: 8px;
+}
+
+.chart {
+  height: 300px;
+  width: 100%;
+}
+
+.quick-actions {
+  display: flex;
+  gap: 15px;
+  flex-wrap: wrap;
+}
+
+:deep(.el-card__header) {
+  background: #f5f7fa;
+  border-bottom: 1px solid #e4e7ed;
+}
+</style>
